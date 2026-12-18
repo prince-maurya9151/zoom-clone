@@ -107,12 +107,19 @@ export default function VideoMeetComponent() {
                 setScreenAvailable(false);
             }
 
+
+
+
+
+            ///getpermission
+
             if (videoAvailable || audioAvailable) {
                 const userMediaStream = await navigator.mediaDevices.getUserMedia({ video: videoAvailable, audio: audioAvailable });
                 if (userMediaStream) {
                     window.localStream = userMediaStream;
                     if (localVideoref.current) {
                         localVideoref.current.srcObject = userMediaStream;
+                        ///
                     }
                 }
             }
@@ -205,6 +212,7 @@ export default function VideoMeetComponent() {
     }
 
 
+    setRemoteDescription
 
 
 
@@ -253,6 +261,9 @@ export default function VideoMeetComponent() {
 
         if (fromId !== socketIdRef.current) {
             if (signal.sdp) {
+
+
+                //gotMessagefrom server
                 connections[fromId].setRemoteDescription(new RTCSessionDescription(signal.sdp)).then(() => {
                     if (signal.sdp.type === 'offer') {
                         connections[fromId].createAnswer().then((description) => {
@@ -264,11 +275,17 @@ export default function VideoMeetComponent() {
                 }).catch(e => console.log(e))
             }
 
+
             if (signal.ice) {
                 connections[fromId].addIceCandidate(new RTCIceCandidate(signal.ice)).catch(e => console.log(e))
             }
         }
     }
+
+
+
+
+    /////
 
 
 
@@ -290,6 +307,11 @@ export default function VideoMeetComponent() {
 
             socketRef.current.on('user-joined', (id, clients) => {
                 clients.forEach((socketListId) => {
+                    //RTC Peer connection setup
+
+
+
+
 
                     connections[socketListId] = new RTCPeerConnection(peerConfigConnections)
                     // Wait for their ice candidate       
@@ -298,6 +320,10 @@ export default function VideoMeetComponent() {
                             socketRef.current.emit('signal', socketListId, JSON.stringify({ 'ice': event.candidate }))
                         }
                     }
+
+
+
+                    /////
 
                     // Wait for their video stream
                     connections[socketListId].onaddstream = (event) => {

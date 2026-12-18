@@ -19,7 +19,7 @@ export const connectToSocket = (server) => {
     io.on("connection", (socket) => {
 
         console.log("SOMETHING CONNECTED")
-
+          //join-call
         socket.on("join-call", (path) => {
 
             if (connections[path] === undefined) {
@@ -29,13 +29,14 @@ export const connectToSocket = (server) => {
 
             timeOnline[socket.id] = new Date();
 
-            // connections[path].forEach(elem => {
-            //     io.to(elem)
-            // })
+           
 
             for (let a = 0; a < connections[path].length; a++) {
                 io.to(connections[path][a]).emit("user-joined", socket.id, connections[path])
             }
+
+
+           
 
             if (messages[path] !== undefined) {
                 for (let a = 0; a < messages[path].length; ++a) {
@@ -46,9 +47,17 @@ export const connectToSocket = (server) => {
 
         })
 
+
+
+
+    //signal 
         socket.on("signal", (toId, message) => {
             io.to(toId).emit("signal", socket.id, message);
         })
+
+
+
+
 
         socket.on("chat-message", (data, sender) => {
 
@@ -79,6 +88,9 @@ export const connectToSocket = (server) => {
 
         })
 
+
+
+        //disconnect 
         socket.on("disconnect", () => {
 
             var diffTime = Math.abs(timeOnline[socket.id] - new Date())
